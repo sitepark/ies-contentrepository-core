@@ -13,14 +13,19 @@ import org.jspecify.annotations.Nullable;
  * Finds the references in the data of sections.
  *
  * <p>A reference is a string value of the form {@code ies:entity/<id>} (a link to an entry or a
- * group) or {@code ies:media/<id>} (a medium). The values are found without a schema, anywhere in
- * the data, in objects and arrays. Other URIs, e.g. external links, are no references.
+ * group), {@code ies:media/<id>} (a medium), {@code ies:user/<id>} (a user) or {@code
+ * ies:role/<id>} (a role). The values are found without a schema, anywhere in the data, in objects
+ * and arrays. Other URIs, e.g. external links, are no references.
  */
 public final class ReferenceExtractor {
 
   static final String ENTITY_PREFIX = "ies:entity/";
 
   static final String MEDIA_PREFIX = "ies:media/";
+
+  static final String USER_PREFIX = "ies:user/";
+
+  static final String ROLE_PREFIX = "ies:role/";
 
   /**
    * Returns the references in the sections of an entry or a group, including the sections below
@@ -74,6 +79,12 @@ public final class ReferenceExtractor {
     }
     if (value.startsWith(MEDIA_PREFIX) && value.length() > MEDIA_PREFIX.length()) {
       return ReferenceKind.MEDIA;
+    }
+    if (value.startsWith(USER_PREFIX) && value.length() > USER_PREFIX.length()) {
+      return ReferenceKind.USER;
+    }
+    if (value.startsWith(ROLE_PREFIX) && value.length() > ROLE_PREFIX.length()) {
+      return ReferenceKind.ROLE;
     }
     return null;
   }

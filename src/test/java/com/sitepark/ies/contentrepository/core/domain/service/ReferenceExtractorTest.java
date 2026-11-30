@@ -116,4 +116,37 @@ class ReferenceExtractorTest {
 
     assertThat(references).as("a prefix without id should be no reference").isEmpty();
   }
+
+  @Test
+  void findsUsersAndRoles() {
+    Section access =
+        section(
+            LINKS,
+            """
+            {"sp_webaccount":"ies:user/1485",
+             "sp_accessGroups":[{"sp_accessGroup":"ies:role/1033"}]}
+            """);
+
+    List<Reference> references = new ReferenceExtractor().extract(ENTRY, List.of(access));
+
+    assertThat(references)
+        .as("a user and a role should be references of their own kinds")
+        .containsExactly(
+            new Reference(ENTRY, LINKS, "/sp_webaccount", "ies:user/1485", ReferenceKind.USER),
+            new Reference(
+                ENTRY,
+                LINKS,
+                "/sp_accessGroups/0/sp_accessGroup",
+                "ies:role/1033",
+                ReferenceKind.ROLE));
+  }
+
+  @Test
+  void ignoresUsersAndRolesWithoutId() {
+    Section empty = section(LINKS, "{\"sp_webaccount\":\"ies:user/\",\"sp_group\":\"ies:role/\"}");
+
+    assertThat(new ReferenceExtractor().extract(ENTRY, List.of(empty)))
+        .as("a scheme without id should be no reference")
+        .isEmpty();
+  }
 }
