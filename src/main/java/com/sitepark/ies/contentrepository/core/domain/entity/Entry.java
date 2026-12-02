@@ -21,12 +21,14 @@ public final class Entry extends Entity {
 
   private final String type;
   private final @Nullable String filename;
+  private final @Nullable String originalFilename;
   private final List<Section> sections;
 
   private Entry(Builder builder) {
     super(builder);
     this.type = builder.type;
     this.filename = builder.filename;
+    this.originalFilename = builder.originalFilename;
     this.sections = builder.sections;
   }
 
@@ -38,6 +40,14 @@ public final class Entry extends Entity {
   /** The file name used when the entry is published as a file. */
   public Optional<String> getFilename() {
     return Optional.ofNullable(this.filename);
+  }
+
+  /**
+   * The name of the file the entry was created from, e.g. an uploaded document, as the user named
+   * it.
+   */
+  public Optional<String> getOriginalFilename() {
+    return Optional.ofNullable(this.originalFilename);
   }
 
   /** The top-level sections in their order; each section holds the sections below it. */
@@ -112,7 +122,8 @@ public final class Entry extends Entity {
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), this.type, this.filename, this.sections);
+    return Objects.hash(
+        super.hashCode(), this.type, this.filename, this.originalFilename, this.sections);
   }
 
   @Override
@@ -126,6 +137,7 @@ public final class Entry extends Entity {
     return super.equals(o)
         && Objects.equals(this.type, that.type)
         && Objects.equals(this.filename, that.filename)
+        && Objects.equals(this.originalFilename, that.originalFilename)
         && Objects.equals(this.sections, that.sections);
   }
 
@@ -143,6 +155,9 @@ public final class Entry extends Entity {
         + ", filename='"
         + this.filename
         + '\''
+        + ", originalFilename='"
+        + this.originalFilename
+        + '\''
         + ", sections="
         + this.sections;
   }
@@ -152,6 +167,7 @@ public final class Entry extends Entity {
 
     private String type;
     private @Nullable String filename;
+    private @Nullable String originalFilename;
     private List<Section> sections = List.of();
 
     private Builder() {
@@ -162,6 +178,7 @@ public final class Entry extends Entity {
       super(entry);
       this.type = entry.type;
       this.filename = entry.filename;
+      this.originalFilename = entry.originalFilename;
       this.sections = entry.sections;
     }
 
@@ -180,6 +197,15 @@ public final class Entry extends Entity {
         throw new IllegalArgumentException("filename is blank");
       }
       this.filename = filename;
+      return this;
+    }
+
+    public Builder originalFilename(String originalFilename) {
+      Objects.requireNonNull(originalFilename, "originalFilename is null");
+      if (originalFilename.isBlank()) {
+        throw new IllegalArgumentException("originalFilename is blank");
+      }
+      this.originalFilename = originalFilename;
       return this;
     }
 

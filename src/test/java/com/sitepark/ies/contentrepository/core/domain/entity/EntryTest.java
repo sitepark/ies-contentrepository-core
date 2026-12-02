@@ -93,6 +93,36 @@ class EntryTest {
   }
 
   @Test
+  void anEntryKeepsTheNameOfTheFileItWasCreatedFrom() {
+    Entry entry = Entry.builder().type("page").originalFilename("Satzung 2026.pdf").build();
+
+    assertThat(entry.getOriginalFilename()).as("original file name").contains("Satzung 2026.pdf");
+  }
+
+  @Test
+  void anEntryWithoutOriginalFilenameHasNone() {
+    assertThat(Entry.builder().type("page").build().getOriginalFilename())
+        .as("no original file name")
+        .isEmpty();
+  }
+
+  @Test
+  void aBlankOriginalFilenameIsRejected() {
+    assertThatThrownBy(() -> Entry.builder().originalFilename(" "))
+        .as("blank original file name")
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void theCopyKeepsTheOriginalFilename() {
+    Entry entry = Entry.builder().type("page").originalFilename("a.pdf").build();
+
+    assertThat(entry.toBuilder().name("Copy").build().getOriginalFilename())
+        .as("the copy should keep the original file name")
+        .contains("a.pdf");
+  }
+
+  @Test
   void testToString() {
     ToStringVerifier.forClass(Entry.class)
         .withClassName(NameStyle.SIMPLE_NAME)
